@@ -1,0 +1,1660 @@
+<!doctype html>
+<!-- 뜨게이지 | ver.1.16 | 마지막 수정 2026-12-13 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knitting Gauge Calculator</title>
+<meta name="description" content="대바늘 게이지 계산기 - 스와치 게이지로 필요한 코수와 단수를 계산합니다.">
+<meta name="application-name" content="뜨게이지">
+<meta name="version" content="ver.1.16">
+<meta name="last-modified" content="2026-12-13">
+<style>
+/* ===== Design tokens ===== */
+:root {
+  --bg: #f4f0e8;
+  --card: #faf8f3;
+  --sub: #e8e1d3;
+  --field: #eee8dc;
+  --primary: #c6b59a;
+  --sec: #8a7863;
+  --accent: #9e8264;
+  --text: #453d35;
+  --muted: #9a907f;
+  --line: #e0d8c8;
+  --tip: #efe9de;
+  --onp: #453d35;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    'Noto Sans KR',
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #2a2520;
+    --card: #35302a;
+    --sub: #443d34;
+    --field: #423b32;
+    --primary: #c6b59a;
+    --sec: #d3c2a5;
+    --accent: #cdb08a;
+    --text: #f0eadf;
+    --muted: #b3a892;
+    --line: #575045;
+    --tip: #463f35;
+    --onp: #2a2520;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+.page {
+  width: min(960px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 44px 0 40px;
+}
+h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -1.3px;
+  margin: 0 0 8px;
+  font-weight: 850;
+}
+.sub {
+  font-size: clamp(16px, 2.4vw, 19px);
+  font-weight: 750;
+  margin: 0;
+  color: var(--sec);
+  letter-spacing: -0.3px;
+}
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 30px 30px 28px;
+  margin-top: 26px;
+  box-shadow: 0 10px 34px #453d3514;
+}
+/* ===== cm / inch toggle ===== */
+.toggle {
+  display: flex;
+  width: max-content;
+  margin: -62px auto 24px;
+  background: var(--sub);
+  padding: 6px;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px #453d351a;
+}
+.toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  width: 88px;
+  height: 52px;
+  border-radius: 999px;
+  font-weight: 400;
+  font-size: 18px;
+  transition: background-color 0.08s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toggle button.on {
+  background: var(--primary);
+  color: var(--onp);
+  font-weight: 900;
+  font-size: 23px;
+}
+.toggle button:active {
+  opacity: 0.7;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0 0 4px;
+  letter-spacing: -0.3px;
+}
+h2 svg {
+  width: 24px;
+  height: 24px;
+  color: var(--sec);
+  flex: none;
+}
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 18px;
+}
+/* ===== Pattern info ===== */
+.notes {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: center;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+.nl {
+  font-weight: 850;
+}
+.ni {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 2px;
+  outline: none;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+}
+.ni::placeholder {
+  color: var(--muted);
+  opacity: 0.65;
+  font-style: italic;
+}
+.ni:focus {
+  border-bottom-color: var(--primary);
+}
+.nrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+.col {
+  padding: 0 26px;
+}
+.col:first-child {
+  padding-left: 0;
+  border-right: 1px solid var(--line);
+}
+.col:last-child {
+  padding-right: 0;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.u {
+  font-weight: 700;
+  color: var(--text);
+}
+.times {
+  color: var(--muted);
+}
+.lab {
+  display: block;
+  font-weight: 800;
+  margin: 14px 0 8px;
+  font-size: 14px;
+}
+.lab:first-of-type {
+  margin-top: 0;
+}
+.pk {
+  position: relative;
+}
+.pick,
+.num {
+  width: 96px;
+  height: 46px;
+  border: 0;
+  border-radius: 7%/20%;
+  background: var(--field);
+  padding: 0 13px;
+  font-weight: 700;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+}
+.pick i {
+  position: absolute;
+  right: 11px;
+}
+.pick i {
+  font-style: normal;
+  color: var(--sec);
+  font-size: 11px;
+}
+.num {
+  outline: none;
+  -moz-appearance: textfield;
+  text-align: center;
+}
+.num::-webkit-outer-spin-button,
+.num::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.pick:focus-visible,
+.num:focus,
+.toggle button:focus-visible,
+.ni:focus-visible,
+.opt:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.pick:active {
+  background: var(--sub);
+}
+.menu {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  top: calc(100% + 6px);
+  width: 100%;
+  min-width: 96px;
+  overflow: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 14px 34px #453d3530;
+}
+.menu.up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.menu[hidden] {
+  display: none;
+}
+.opt {
+  display: block;
+  width: 100%;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.opt:hover {
+  background: var(--sub);
+}
+.opt.sel {
+  background: var(--primary);
+  color: var(--onp);
+  font-weight: 850;
+}
+.stitch {
+  height: 46px;
+  border: 0;
+  border-radius: 7%/20%;
+  background: var(--field);
+  padding: 0 14px;
+  outline: none;
+  font-weight: 700;
+  min-width: 6em;
+  text-align: center;
+}
+.stitch::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+  font-weight: 500;
+}
+/* ===== Results ===== */
+.res {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  gap: 16px;
+  margin-top: 28px;
+}
+.out {
+  background: var(--sub);
+  border-radius: 16px;
+  padding: 22px 24px;
+}
+.out h3 {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 14px;
+}
+.rg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.r {
+  padding: 0 20px;
+}
+.r:first-child {
+  padding-left: 0;
+  border-right: 1px solid #a39a8655;
+}
+.rn {
+  font-weight: 750;
+  font-size: 14px;
+  color: var(--sec);
+}
+.big {
+  font-size: clamp(34px, 6vw, 44px);
+  font-weight: 850;
+  letter-spacing: -1px;
+  color: var(--accent);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.big small {
+  font-size: 0.5em;
+  margin-left: 4px;
+  letter-spacing: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+.rs {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tip {
+  background: var(--tip);
+  border-radius: 16px;
+  padding: 20px 20px;
+}
+.tip b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+.tip p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+  opacity: 0.85;
+}
+footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 30px 4px 0;
+}
+/* ===== Responsive ===== */
+@media (max-width: 760px) {
+  .page {
+    width: calc(100% - 28px);
+  }
+  .card {
+    padding: 24px 18px;
+  }
+  .toggle {
+    margin-top: -56px;
+  }
+  .notes {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 2px 8px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .col {
+    padding: 0;
+  }
+  .col:first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+  }
+  .res {
+    grid-template-columns: 1fr;
+  }
+  .out {
+    padding: 18px;
+  }
+  .r {
+    padding: 0 12px;
+  }
+}
+.pick.uspill {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  justify-content: center;
+  gap: 8px;
+  background: var(--primary);
+  color: var(--onp);
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-weight: 850;
+  font-size: 15px;
+}
+.pick.uspill i {
+  color: var(--onp);
+  font-size: 10px;
+  position: static;
+}
+.pick.uspill:active {
+  background: #c6b59a99;
+}
+.us .menu {
+  width: 100%;
+  min-width: 0;
+  border-radius: 20px;
+  padding: 4px;
+}
+.us .opt {
+  border-radius: 999px;
+}
+.tip p.en {
+  font-size: 11px;
+  opacity: 0.6;
+  margin-top: 8px;
+}
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-weight: 800;
+  background: var(--primary);
+  color: var(--onp);
+}
+.btn:active {
+  opacity: 0.7;
+}
+/* ===== Timeline panel ===== */
+.tl {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.tl li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--field);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.tl li.empty {
+  color: var(--muted);
+  justify-content: center;
+}
+.tt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tt b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tt span,
+.tt small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ta {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.ta button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--primary);
+  color: var(--onp);
+}
+.ta button.del {
+  background: transparent;
+  color: var(--muted);
+}
+.ov {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: #000000b3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+}
+.ov img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+}
+.ov p {
+  color: #fff;
+  margin: 0;
+  font-size: 14px;
+}
+.hbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.hb {
+  border: 0;
+  background: transparent;
+  color: var(--sec);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 6px 4px;
+}
+.hb svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.hb:active {
+  opacity: 0.5;
+}
+.hb:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.tlov {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #0000008c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.tlov[hidden] {
+  display: none;
+}
+.tlpanel {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px 22px 22px;
+  width: min(520px, 100%);
+  max-height: 80vh;
+  overflow: auto;
+}
+.tlhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.tlpanel .btn {
+  margin-bottom: 4px;
+}
+.wheel {
+  width: 250px;
+  padding: 12px 8px 8px;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.wcols {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  height: 180px;
+}
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 36px;
+  margin-top: -18px;
+  background: var(--sub);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.wc {
+  list-style: none;
+  margin: 0;
+  padding: 72px 0;
+  width: 72px;
+  height: 180px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  position: relative;
+  scrollbar-width: none;
+  text-align: center;
+}
+.wc::-webkit-scrollbar {
+  display: none;
+}
+.wc li {
+  height: 36px;
+  line-height: 36px;
+  scroll-snap-align: center;
+  color: var(--muted);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.wc li.on {
+  color: var(--text);
+  font-weight: 850;
+  font-size: 19px;
+}
+.wu {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: 700;
+  color: var(--text);
+}
+.nl.ltop {
+  align-self: start;
+  padding-top: 8px;
+}
+.yarns {
+  min-width: 0;
+}
+/* ===== Yarn rows ===== */
+.yr {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 2px 0;
+}
+.yt {
+  width: 56px;
+  flex: none;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sec);
+  line-height: 1.25;
+}
+.yt .en {
+  color: inherit;
+  opacity: 0.65;
+}
+.ut {
+  display: inline-flex;
+  background: var(--sub);
+  border-radius: 999px;
+  padding: 2px;
+  flex: none;
+}
+.ut button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ut button.on {
+  background: var(--primary);
+  color: var(--onp);
+  font-weight: 850;
+}
+.ytot {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-left: 2px;
+}
+.yr .ni {
+  width: auto;
+  min-width: 0;
+}
+.yr .yn {
+  flex: 1 1 150px;
+}
+.yr .yg,
+.yr .ym {
+  width: 60px;
+  flex: none;
+  text-align: center;
+}
+.yu {
+  font-weight: 700;
+  margin-right: 6px;
+}
+.addy {
+  padding-left: 2px;
+  margin-top: 2px;
+}
+.en {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  line-height: 1.3;
+  font-style: normal;
+  margin-top: 1px;
+}
+.nl {
+  line-height: 1.25;
+}
+.hbt {
+  display: inline-block;
+  text-align: left;
+  line-height: 1.2;
+}
+.btn .en {
+  color: inherit;
+  opacity: 0.7;
+}
+.nv {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.nv small {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.nv b {
+  font-weight: 700;
+}
+textarea.ni {
+  resize: none;
+  display: block;
+  min-height: 40px;
+  overflow: hidden;
+  line-height: 1.5;
+}
+.yr .yb {
+  width: 48px;
+  flex: none;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .notes {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .nl {
+    margin-top: 12px;
+  }
+  .nl.ltop {
+    padding-top: 0;
+  }
+  .nl:first-child {
+    margin-top: 0;
+  }
+}
+.yx {
+  margin-left: auto;
+  margin-right: -12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.yx svg {
+  width: 16px;
+  height: 16px;
+}
+.yx:hover {
+  color: var(--text);
+}
+.yx.sp {
+  visibility: hidden;
+  pointer-events: none;
+}
+.yx:active {
+  opacity: 0.5;
+}
+.hb[hidden] {
+  display: none;
+}
+.ver {
+  font-size: 10px;
+  opacity: 0.7;
+}
+@media print {
+  .hbar,
+  .tlov {
+    display: none;
+  }
+}
+@media print {
+  .toggle button:not(.on) {
+    display: none;
+  }
+  .card {
+    box-shadow: none;
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="hbar">
+      <button type="button" class="hb" id="resetBtn" aria-label="RESET 초기화" title="RESET"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button type="button" class="hb" id="undoBtn" aria-label="되돌리기" title="되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="hb" id="redoBtn" aria-label="다시 실행" title="다시 실행"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <button type="button" class="hb" id="tlBtn" aria-label="타임라인" title="타임라인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+      <button type="button" class="hb" id="saveImg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span class="hbt">이미지 저장<small class="en">Save image</small></span></button>
+    </div>
+    <h1>Knitting Gauge Calculator</h1>
+    <p class="sub">대바늘 게이지 계산기</p>
+  </header>
+
+  <section class="card">
+    <div class="toggle" role="group" aria-label="단위">
+      <button type="button" class="on" data-u="cm" aria-pressed="true">cm</button>
+      <button type="button" data-u="inch" aria-pressed="false">inch</button>
+    </div>
+
+    <h2><span>패턴 정보<small class="en">Pattern INFO</small></span></h2>
+    <p class="hint">패턴 정보를 적어 두세요. Enter를 누르면 다음 칸으로 이동합니다.<small class="en">Note your pattern details. Press Enter to move to the next field.</small></p>
+    <div class="notes">
+      <label class="nl" for="n1">패턴명<small class="en">Pattern</small></label><input class="ni" id="n1" placeholder="입력하세요." autocomplete="off">
+      <label class="nl" for="n2">작가명<small class="en">Designed by</small></label><input class="ni" id="n2" placeholder="입력하세요." autocomplete="off">
+      <span class="nl ltop">사용한 실<small class="en">Yarns</small></span>
+      <div class="yarns"><div id="yarns"></div><button type="button" class="hb addy" id="addY" aria-label="합사실 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="hbt">합사실 추가<small class="en">Add yarn</small></span></button></div>
+      <span class="nl">사용한 바늘<small class="en">Needle</small></span>
+      <div class="nrow">
+        
+        <div class="pk us" data-k="std"><button type="button" class="pick uspill" aria-label="바늘 호수 기준"><span>US</span><i>▼</i></button><div class="menu" hidden></div></div>
+        <div class="pk" id="needlePk"><button type="button" class="pick" id="needleBtn"><span class="nv"><b id="needleVal">4.5</b></span><i>▼</i></button>
+          <div class="menu wheel" hidden>
+            
+            <div class="wcols"><div class="band"></div><ol class="wc" id="wInt"></ol><ol class="wc" id="wFr"></ol><span class="wu">mm</span></div>
+          </div></div>
+        <span class="u">mm</span>
+      </div>
+      <label class="nl ltop" for="memo">메모<small class="en">Memo</small></label><textarea class="ni" id="memo" rows="1" placeholder="입력하세요."></textarea>
+    </div>
+
+    <div class="grid">
+      <div class="col">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4 9c5 2 11 2 16 0M3.5 14c5 3 12 3 17 0M7 19c3-3 7-9 10-14"/></svg><span>게이지 입력<small class="en">Gauge</small></span></h2>
+        <p class="hint">직접 뜬 스와치 <b id="basisTxt">10 cm</b> 기준으로 입력하세요.<small class="en">Enter the stitches and rows of your own swatch.</small></p>
+        <div class="line">
+          <input class="num" id="st" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" aria-label="코수"><span class="u">코<small class="en">sts</small></span>
+          <span class="times">×</span>
+          <input class="num" id="rw" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" aria-label="단수"><span class="u">단<small class="en">rows</small></span>
+        </div>
+        <div class="line" style="margin-top:14px">
+          <div class="pk" data-k="g"><button type="button" class="pick"><span>10</span><i>▼</i></button><div class="menu" hidden></div></div><span class="u gu">cm</span>
+          <span class="times">×</span>
+          <input class="stitch" id="stitchName" placeholder="메리야스" autocomplete="off" aria-label="뜨기 종류"><span class="u">뜨기<small class="en">Stitch</small></span>
+        </div>
+      </div>
+      <div class="col">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4l4 4L8 20z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>원하는 완성 사이즈<small class="en">Size</small></span></h2>
+        <p class="hint">폭과 길이를 직접 입력하세요. (소수점 가능)<small class="en">Enter your width and length. Decimals allowed.</small></p>
+        <div class="line" style="gap:22px">
+          <div>
+            <label class="lab" for="w">폭<small class="en">Width</small></label>
+            <div class="line"><input class="num" id="w" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"><span class="u ou">cm</span></div>
+          </div>
+          <div>
+            <label class="lab" for="l">길이<small class="en">Length</small></label>
+            <div class="line"><input class="num" id="l" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"><span class="u ou">cm</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="res">
+      <div class="out" aria-live="polite">
+        <h3>필요한 게이지<small class="en">Your Gauge</small></h3>
+        <div class="rg">
+          <div class="r"><div class="big" id="rs">0<small>코</small></div><div class="rs" id="ws">= 0 cm (0 in)</div></div>
+          <div class="r"><div class="big" id="rr">0<small>단</small></div><div class="rs" id="ls">= 0 cm (0 in)</div></div>
+        </div>
+      </div>
+      <div class="tip"><b>Tip!</b><p>스와치를 세탁·블로킹한 뒤 코수와 단수를 세면 더 정확해요. 입력하지 않은 값은 0으로 계산됩니다.</p>
+      <p class="en">For a more accurate gauge, wash and block your swatch before counting stitches and rows. Any blank value is treated as 0.</p></div>
+    </div>
+  </section>
+  <div class="tlov" id="tlov" hidden>
+    <div class="tlpanel" role="dialog" aria-label="타임라인">
+      <div class="tlhead"><h2><span>타임라인<small class="en">Timeline</small></span></h2><button type="button" class="hb" id="tlClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <p class="hint">기록해 둔 입력값을 다시 불러올 수 있어요. <span id="hmsg"></span><small class="en">Restore your saved entries anytime.</small></p>
+      <button type="button" class="btn" id="saveH">현재 입력 기록하기<small class="en">Save current entry</small></button>
+      <ol class="tl" id="tl"></ol>
+    </div>
+  </div>
+  <footer><span>© fivefeverfiber</span><small class="ver">뜨게이지 · ver.1.16 · 2026-12-13</small></footer>
+</main>
+<script>
+(() => {
+  // ===== State & helpers =====
+  const $ = (s, r = document) => r.querySelector(s),
+    $$ = (s) => [...document.querySelectorAll(s)];
+  const range = (a, b, s = 1) => {
+    const o = [];
+    for (let v = a; v <= b + 1e-9; v += s) o.push(String(+v.toFixed(2)));
+    return o;
+  };
+  const S = { unit: 'cm', g: '10', needle: '4.5', std: 'US' };
+  const cfg = { std: () => ['US'], g: () => (S.unit === 'cm' ? range(1, 15) : range(1, 10)) };
+  const fmt = (n) => String(+n.toFixed(1));
+
+  // ===== Dropdown pickers =====
+  function fill(k) {
+    const pk = $(`.pk[data-k="${k}"]`),
+      m = $('.menu', pk);
+    m.innerHTML = '';
+    cfg[k]().forEach((v) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (v === S[k] ? ' sel' : '');
+      b.textContent = v;
+      b.onclick = () => {
+        S[k] = v;
+        $('.pick span', pk).textContent = v;
+        m.hidden = true;
+        fill(k);
+        calc();
+      };
+      m.appendChild(b);
+    });
+  }
+  function closeAll() {
+    $$('.menu').forEach((m) => (m.hidden = true));
+  }
+  function open(pk) {
+    const m = $('.menu', pk),
+      btn = $('.pick', pk),
+      was = !m.hidden;
+    closeAll();
+    if (was) return;
+    m.hidden = false;
+    const r = btn.getBoundingClientRect(),
+      below = innerHeight - r.bottom - 14,
+      above = r.top - 14,
+      row = 34;
+    const up = below < row * 4 + 10 && above > below,
+      room = up ? above : below;
+    m.classList.toggle('up', up);
+    m.style.maxHeight = Math.max(row * 3 + 10, Math.min(row * 8 + 10, room)) + 'px';
+    const sel = $('.sel', m);
+    if (sel) m.scrollTop = sel.offsetTop - m.clientHeight / 2 + row / 2;
+  }
+  $$('.pk[data-k]').forEach((pk) => {
+    fill(pk.dataset.k);
+    $('.pick', pk).onclick = (e) => {
+      e.stopPropagation();
+      open(pk);
+    };
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu')) closeAll();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll();
+  });
+
+  const up = (v) => Math.ceil(v * 2 - 1e-9) / 2;
+  function calc() {
+    $('#basisTxt').textContent = S.g + ' ' + (S.unit === 'cm' ? 'cm' : 'inch');
+    const w = parseFloat($('#w').value) || 0,
+      l = parseFloat($('#l').value) || 0,
+      g = +S.g || 1;
+    const sv = parseFloat($('#st').value) || 0,
+      rv = parseFloat($('#rw').value) || 0;
+    const st = up((w * sv) / g),
+      rw = up((l * rv) / g);
+    $('#rs').innerHTML = st + '<small>코</small>';
+    $('#rr').innerHTML = rw + '<small>단</small>';
+    const both = (v) =>
+      S.unit === 'cm' ? `${fmt(v)} cm (${fmt(v / 2.54)} inch)` : `${fmt(v)} inch (${fmt(v * 2.54)} cm)`;
+    $('#ws').textContent = '= ' + both(w);
+    $('#ls').textContent = '= ' + both(l);
+  }
+  $('#w').oninput = $('#l').oninput = $('#st').oninput = $('#rw').oninput = calc;
+
+  function setUnit(u) {
+    S.unit = u;
+    S.g = u === 'cm' ? '10' : '5';
+    $$('[data-u]').forEach((b) => {
+      const on = b.dataset.u === u;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    $('.pk[data-k="g"] .pick span').textContent = S.g;
+    fill('g');
+    $$('.gu,.ou').forEach((e) => (e.textContent = u === 'cm' ? 'cm' : 'inch'));
+    $('#basisTxt').textContent = u === 'cm' ? '10 cm' : '5 inch';
+    calc();
+  }
+  $$('[data-u]').forEach((b) => {
+    b.addEventListener('pointerdown', () => setUnit(b.dataset.u));
+    b.addEventListener('click', (e) => {
+      if (e.detail === 0) setUnit(b.dataset.u);
+    });
+  });
+  function doReset() {
+    ['n1', 'n2', 'memo', 'w', 'l', 'st', 'rw', 'stitchName'].forEach((id) => ($('#' + id).value = ''));
+    setYarns();
+    setNeedle('4.5');
+    S.g = S.unit === 'cm' ? '10' : '5';
+    $('.pk[data-k="g"] .pick span').textContent = S.g;
+    fill('g');
+    closeAll();
+    fm();
+    fit();
+    calc();
+  }
+  const ub = $('#undoBtn');
+  $('#resetBtn').onclick = doReset;
+  const U = { stack: [], redo: [], cur: null, t: 0 };
+  const ukey = (x) => {
+    const o = { ...x };
+    delete o.t;
+    o.y = (o.y || []).filter((y, i) => i === 0 || y.n || y.g || y.m || y.b);
+    return JSON.stringify(o);
+  };
+  function uMark() {
+    const now = Date.now();
+    U.stack = U.stack.filter((e) => now - e.t < 864e5);
+    const sn = snap();
+    if (U.cur && ukey(sn) === ukey(U.cur)) return;
+    if (U.cur) U.stack.push({ ...U.cur, t: now });
+    U.stack = U.stack.slice(-15);
+    U.redo = [];
+    U.cur = sn;
+  }
+  const sched = () => {
+    clearTimeout(U.t);
+    U.t = setTimeout(uMark, 500);
+  };
+  ['input', 'click', 'change'].forEach((ev) => document.addEventListener(ev, sched));
+  document.addEventListener('scroll', sched, true);
+
+  ub.onclick = () => {
+    clearTimeout(U.t);
+    uMark();
+    const prev = U.stack.pop();
+    if (prev) {
+      U.redo.push(U.cur);
+      U.cur = prev;
+      load(prev, true);
+    }
+  };
+  $('#redoBtn').onclick = () => {
+    clearTimeout(U.t);
+    uMark();
+    const nx = U.redo.pop();
+    if (nx) {
+      U.stack.push({ ...U.cur, t: Date.now() });
+      U.cur = nx;
+      load(nx, true);
+    }
+  };
+
+  // Enter → next field
+  const chain = ['n1', 'n2'];
+  chain.forEach((id, i) =>
+    $('#' + id).addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (i < 1) $('#' + chain[i + 1]).focus();
+      else $('#yarns input').focus();
+    }),
+  );
+  $('#stitchName').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('#w').focus();
+    }
+  });
+  $('#w').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('#l').focus();
+    }
+  });
+  $('#l').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
+  // stitch-name input grows with its text
+  const sn = $('#stitchName');
+  const fit = () => {
+    const n = Math.max(sn.value.length, sn.placeholder.length);
+    sn.style.width = n * 1.1 + 2.4 + 'em';
+  };
+  sn.addEventListener('input', fit);
+  fit();
+  $('#st').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('#rw').focus();
+    }
+  });
+  $('#rw').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sn.focus();
+    }
+  });
+
+  // ---- timeline (saved in this browser)
+  const KEY = 'kgc-history-v1';
+  let store = true,
+    hist = [];
+  try {
+    hist = JSON.parse(localStorage.getItem(KEY) || '[]');
+    if (!Array.isArray(hist)) hist = [];
+  } catch (e) {
+    store = false;
+    hist = [];
+  }
+  const persist = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(hist));
+      return true;
+    } catch (e) {
+      store = false;
+      return false;
+    }
+  };
+  const snap = () => ({
+    t: Date.now(),
+    n1: $('#n1').value,
+    n2: $('#n2').value,
+    y: readYarns(),
+    memo: $('#memo').value,
+    needle: S.needle,
+    unit: S.unit,
+    g: S.g,
+    st: $('#st').value,
+    rw: $('#rw').value,
+    sn: $('#stitchName').value,
+    w: $('#w').value,
+    l: $('#l').value,
+  });
+  const mk = (tag, txt, cls) => {
+    const e = document.createElement(tag);
+    if (txt != null) e.textContent = txt;
+    if (cls) e.className = cls;
+    return e;
+  };
+  const warn = '이 브라우저에서는 기록을 저장할 수 없어요. 이미지 저장을 이용해 주세요.';
+  function renderTL() {
+    const ol = $('#tl');
+    ol.innerHTML = '';
+    $('#hmsg').textContent = store ? '' : warn;
+    if (!hist.length) {
+      ol.appendChild(mk('li', '아직 기록이 없어요.', 'empty'));
+      return;
+    }
+    hist.forEach((h, i) => {
+      const u = h.unit === 'cm' ? 'cm' : 'inch',
+        li = document.createElement('li'),
+        d = mk('div', null, 'tt');
+      d.append(
+        mk('b', h.n1 || '이름 없는 패턴'),
+        mk('span', `${h.st || 0}코 × ${h.rw || 0}단 / ${h.g}${u} · 폭 ${h.w || 0} · 길이 ${h.l || 0}`),
+        mk(
+          'small',
+          new Date(h.t).toLocaleString('ko-KR', {
+            month: 'numeric',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        ),
+      );
+      const a = mk('div', null, 'ta'),
+        lb = mk('button', '불러오기'),
+        db = mk('button', '삭제', 'del');
+      lb.type = db.type = 'button';
+      lb.onclick = () => load(h);
+      db.onclick = () => {
+        hist.splice(i, 1);
+        persist();
+        renderTL();
+      };
+      a.append(lb, db);
+      li.append(d, a);
+      ol.appendChild(li);
+    });
+  }
+  function load(h, ns) {
+    setUnit(h.unit);
+    S.g = h.g;
+    $('.pk[data-k="g"] .pick span').textContent = h.g;
+    fill('g');
+    setNeedle(h.needle);
+    tlov.hidden = true;
+    ['n1', 'n2'].forEach((k) => ($('#' + k).value = h[k] || ''));
+    setYarns(h.y || (h.n3 ? [{ n: h.n3 }] : []));
+    $('#memo').value = h.memo || '';
+    fm();
+    $('#st').value = h.st;
+    $('#rw').value = h.rw;
+    sn.value = h.sn || '';
+    $('#w').value = h.w;
+    $('#l').value = h.l;
+    fit();
+    calc();
+    if (!ns) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('#saveH').onclick = () => {
+    hist.unshift(snap());
+    hist = hist.slice(0, 30);
+    const ok = persist();
+    renderTL();
+    $('#hmsg').textContent = ok ? '기록했어요.' : warn;
+  };
+  // ---- yarns (main + held-together)
+  const yBox = $('#yarns');
+  const yNum = (v) => String(+(+v).toFixed(1));
+  function yTot(y) {
+    const g = parseFloat(y.g) || 0,
+      m = parseFloat(y.m) || 0,
+      b = parseFloat(y.b) || 0;
+    return y.mode === 'g' ? (g > 0 ? (b * m) / g : 0) : b * m;
+  }
+  function addYarn(kind, v = {}) {
+    const r = mk('div', null, 'yr');
+    const f = (cls, ph, val, mode) => {
+      const i = document.createElement('input');
+      i.className = 'ni ' + cls;
+      i.placeholder = ph;
+      i.value = val || '';
+      i.autocomplete = 'off';
+      if (mode) i.inputMode = mode;
+      return i;
+    };
+    const tag = mk('span', kind === 'main' ? '메인실' : '합사실', 'yt');
+    tag.appendChild(mk('small', kind === 'main' ? 'Main yarn' : 'Held yarn', 'en'));
+    const bb = mk('button', '볼'),
+      gb = mk('button', 'g'),
+      tg = mk('span', null, 'ut'),
+      tot = mk('span', '(총 0 m)', 'ytot');
+    bb.type = gb.type = 'button';
+    tg.append(bb, gb);
+    const upd = () => {
+      tot.textContent =
+        '(총 ' +
+        yNum(
+          yTot({ g: $('.yg', r).value, m: $('.ym', r).value, b: $('.yb', r).value, mode: r.dataset.mode }),
+        ) +
+        ' m)';
+    };
+    const setMode = (m) => {
+      r.dataset.mode = m;
+      bb.classList.toggle('on', m === 'ball');
+      gb.classList.toggle('on', m === 'g');
+      upd();
+    };
+    bb.onclick = () => setMode('ball');
+    gb.onclick = () => setMode('g');
+    r.append(
+      tag,
+      f('yn', '입력하세요.', v.n),
+      f('yg', '0', v.g, 'decimal'),
+      mk('span', 'g', 'yu'),
+      f('ym', '0', v.m, 'decimal'),
+      mk('span', 'm', 'yu'),
+      f('yb', '0', v.b, 'decimal'),
+      tg,
+      tot,
+    );
+    if (kind === 'main') r.appendChild(mk('span', null, 'yx sp'));
+    if (kind !== 'main') {
+      const xb = mk('button', null, 'yx');
+      xb.type = 'button';
+      xb.setAttribute('aria-label', '합사실 삭제');
+      xb.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      xb.onclick = () => r.remove();
+      r.appendChild(xb);
+    }
+    r.addEventListener('input', upd);
+    setMode(v.mode || 'ball');
+    yBox.appendChild(r);
+    return r;
+  }
+  function setYarns(list) {
+    yBox.innerHTML = '';
+    const a = list && list.length ? list : [{}];
+    addYarn('main', a[0]);
+    (a.length > 1 ? a.slice(1) : [{}]).forEach((y) => addYarn('held', y));
+  }
+  function readYarns() {
+    return [...yBox.querySelectorAll('.yr')].map((r) => ({
+      n: $('.yn', r).value.trim(),
+      g: $('.yg', r).value.trim(),
+      m: $('.ym', r).value.trim(),
+      b: $('.yb', r).value.trim(),
+      mode: r.dataset.mode || 'ball',
+    }));
+  }
+  const memo = $('#memo'),
+    fm = () => {
+      memo.style.height = 'auto';
+      memo.style.height = memo.scrollHeight + 'px';
+    };
+  memo.addEventListener('input', fm);
+  setYarns();
+  $('#addY').onclick = () => {
+    const r = addYarn('held');
+    $('.yn', r).focus();
+  };
+  yBox.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const L = [...yBox.querySelectorAll('input')],
+      i = L.indexOf(e.target);
+    if (i < L.length - 1) L[i + 1].focus();
+    else {
+      $('#needleBtn').focus();
+      openWheel();
+    }
+  });
+
+  renderTL();
+  const tlov = $('#tlov');
+  $('#tlBtn').onclick = () => {
+    renderTL();
+    tlov.hidden = false;
+  };
+  $('#tlClose').onclick = () => {
+    tlov.hidden = true;
+  };
+  tlov.addEventListener('click', (e) => {
+    if (e.target === tlov) tlov.hidden = true;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') tlov.hidden = true;
+  });
+
+  // ---- needle wheel picker (integer + decimal)
+  const wI = $('#wInt'),
+    wF = $('#wFr'),
+    RH = 36,
+    FRV = [0, 0.25, 0.5, 0.75],
+    wv = { i: 4, f: 2 };
+  for (let n = 0; n <= 20; n++) wI.appendChild(mk('li', String(n)));
+  ['.0', '.25', '.5', '.75'].forEach((t) => wF.appendChild(mk('li', t)));
+  function mark() {
+    [...wI.children].forEach((e, n) => e.classList.toggle('on', n === wv.i));
+    [...wF.children].forEach((e, n) => e.classList.toggle('on', n === wv.f));
+  }
+  function commit() {
+    if (wv.i === 20) wv.f = 0;
+    S.needle = String(wv.i + FRV[wv.f]);
+    $('#needleVal').textContent = S.needle;
+    mark();
+  }
+  function sync() {
+    wI.scrollTop = wv.i * RH;
+    wF.scrollTop = wv.f * RH;
+  }
+  function setNeedle(v) {
+    const x = Math.min(20, Math.max(0, parseFloat(v) || 0));
+    wv.i = Math.floor(x);
+    wv.f = Math.min(3, Math.round((x - wv.i) * 4));
+    commit();
+    sync();
+  }
+  [
+    [wI, 'i', 20],
+    [wF, 'f', 3],
+  ].forEach(([el, k, max]) => {
+    let t;
+    el.addEventListener('scroll', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        wv[k] = Math.max(0, Math.min(max, Math.round(el.scrollTop / RH)));
+        commit();
+        if (k === 'i' && wv.i === 20) wF.scrollTop = 0;
+      }, 90);
+    });
+    el.addEventListener('click', (e) => {
+      const li = e.target.closest('li');
+      if (li) el.scrollTo({ top: [...el.children].indexOf(li) * RH, behavior: 'smooth' });
+    });
+  });
+  function openWheel() {
+    const m = $('.menu', $('#needlePk')),
+      was = !m.hidden;
+    closeAll();
+    if (was) return;
+    m.hidden = false;
+    const r = $('#needleBtn').getBoundingClientRect(),
+      h = m.offsetHeight,
+      below = innerHeight - r.bottom - 12,
+      above = r.top - 12;
+    const up = below < h && above > below;
+    m.classList.toggle('up', up);
+    m.style.maxHeight = Math.max(150, up ? above : below) + 'px';
+    sync();
+  }
+  $('#needleBtn').onclick = (e) => {
+    e.stopPropagation();
+    openWheel();
+  };
+  setNeedle(S.needle);
+
+  // ---- save as image
+  function showImg(url) {
+    const o = mk('div', null, 'ov'),
+      im = document.createElement('img');
+    im.src = url;
+    im.alt = '게이지 이미지';
+    const b = mk('button', '닫기', 'btn');
+    b.type = 'button';
+    b.onclick = () => o.remove();
+    o.append(im, mk('p', '이미지를 길게 누르거나 우클릭해서 저장하세요.'), b);
+    document.body.appendChild(o);
+  }
+  $('#saveImg').onclick = async () => {
+    const cs = getComputedStyle(document.documentElement),
+      c = (n) => cs.getPropertyValue(n).trim();
+    const d = snap(),
+      u = S.unit === 'cm' ? 'cm' : 'inch',
+      tx = c('--text'),
+      mu = c('--muted'),
+      ac = c('--accent'),
+      sc = c('--sec');
+    const F = '-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',
+      W = 900,
+      VW = W - 300,
+      ROW = 44,
+      LN = 28,
+      MEMO_A = 0.7;
+    const mc = document.createElement('canvas').getContext('2d');
+    mc.font = `400 16px ${F}`;
+    const wrap = (t) => {
+      const o = [];
+      t.split('\n').forEach((p) => {
+        let cur = '';
+        for (const ch of p) {
+          if (mc.measureText(cur + ch).width > VW && cur) {
+            o.push(cur);
+            cur = ch;
+          } else cur += ch;
+        }
+        o.push(cur);
+      });
+      return o;
+    };
+    const clip = (t, w) => {
+      if (mc.measureText(t).width <= w) return t;
+      while (t.length > 1 && mc.measureText(t + '…').width > w) t = t.slice(0, -1);
+      return t + '…';
+    };
+    const Y = d.y || [],
+      held = Y.slice(1).filter((y) => y.n || y.g || y.m || y.b),
+      YR = [Y[0] || {}, ...held],
+      tagged = held.length > 0,
+      xv = tagged ? 270 : 200;
+    const nameW = Math.min(
+      tagged ? 190 : 230,
+      Math.max(40, ...YR.map((y) => mc.measureText(y.n || '-').width)),
+    );
+    const xG = xv + nameW + 28,
+      xM = xG + 76,
+      xU = xM + 84,
+      xT = xU + 84;
+    const R = [
+      { ko: '패턴명', en: 'Pattern', lines: [d.n1 || '-'] },
+      { ko: '작가명', en: 'Designed by', lines: [d.n2 || '-'] },
+      { ko: '사용한 실', en: 'Yarns', yarn: true },
+      { ko: '사용한 바늘', en: 'Needle', lines: [`${S.std} ${S.needle} mm`] },
+    ];
+    if ((d.memo || '').trim()) R.push({ ko: '메모', en: 'Memo', memo: true, lines: wrap(d.memo.trim()) });
+    let yy = 165;
+    const P = R.map((r) => {
+      const q = yy;
+      yy += r.yarn ? YR.length * ROW : ROW + (r.lines.length - 1) * LN;
+      return q;
+    });
+    const b = yy,
+      H = b + 330,
+      k = 2,
+      cv = document.createElement('canvas');
+    cv.width = W * k;
+    cv.height = H * k;
+    const x = cv.getContext('2d');
+    x.scale(k, k);
+    const box = (a2, b2, w, h, r, col) => {
+      x.fillStyle = col;
+      x.beginPath();
+      x.roundRect ? x.roundRect(a2, b2, w, h, r) : x.rect(a2, b2, w, h);
+      x.fill();
+    };
+    const T = (t, px, y, col, wt = 400, xx = 70) => {
+      x.fillStyle = col;
+      x.font = `${wt} ${px}px ${F}`;
+      x.fillText(t, xx, y);
+    };
+    const E = (t, y, xx = 70) => T(t, 10, y, mu, 500, xx);
+    box(0, 0, W, H, 0, c('--bg'));
+    box(30, 30, W - 60, H - 60, 22, c('--card'));
+    T('Knitting Gauge Calculator', 32, 92, tx, 850);
+    T('대바늘 게이지 계산기', 16, 120, c('--sec'), 700);
+    R.forEach((r, i) => {
+      T(r.ko, 16, P[i], tx, 800);
+      E(r.en, P[i] + 13);
+      if (r.yarn)
+        YR.forEach((y, j) => {
+          const q = P[i] + j * ROW;
+          if (tagged) T(j ? '합사실' : '메인실', 12, q, sc, 800, 200);
+          T(clip(y.n || '-', nameW), 16, q, tx, 400, xv);
+          if (y.g) T(y.g + ' g', 16, q, tx, 400, xG);
+          if (y.m) T(y.m + ' m', 16, q, tx, 400, xM);
+          if (y.b) T(y.b + (y.mode === 'g' ? ' g' : ' 볼'), 16, q, tx, 400, xU);
+          const t = yTot(y);
+          if (t > 0) T(`(총 ${yNum(t)} m)`, 16, q, tx, 400, xT);
+        });
+      else {
+        if (r.memo) x.globalAlpha = MEMO_A;
+        r.lines.forEach((t, j) => T(t, 16, P[i] + j * LN, tx, 400, 200));
+        x.globalAlpha = 1;
+      }
+    });
+    box(70, b - 22, W - 140, 1, 0, c('--line'));
+    T('게이지', 16, b + 24, tx, 800);
+    E('Gauge', b + 37);
+    T(
+      `${d.st || 0} 코   ×   ${d.rw || 0} 단    /    ${d.g} ${u}    ${d.sn || '메리야스'} 뜨기`,
+      16,
+      b + 24,
+      tx,
+      400,
+      200,
+    );
+    T('완성 사이즈', 16, b + 68, tx, 800);
+    E('Size', b + 81);
+    T(`폭 ${d.w || 0} ${u}    ×    길이 ${d.l || 0} ${u}`, 16, b + 68, tx, 400, 200);
+    box(70, b + 98, W - 140, 140, 16, c('--sub'));
+    T('필요한 게이지', 15, b + 130, tx, 800, 96);
+    E('Your Gauge', b + 143, 96);
+    const big = (n, un, xx) => {
+      x.font = `850 40px ${F}`;
+      const w = x.measureText(n).width;
+      T(n, 40, b + 197, ac, 850, xx);
+      T(un, 22, b + 197, tx, 700, xx + w + 12);
+    };
+    big($('#rs').firstChild.textContent, '코', 96);
+    big($('#rr').firstChild.textContent, '단', 500);
+    T(new Date().toLocaleDateString('ko-KR'), 12, H - 48, mu, 400, 70);
+    x.textAlign = 'center';
+    T('© fivefeverfiber', 13, H - 48, mu, 600, W / 2);
+    x.textAlign = 'left';
+    const url = cv.toDataURL('image/png');
+    const name = ((d.n1 || '').trim().replace(/[\\\/:*?"<>|]+/g, '') || 'knitting-gauge') + '.png';
+    const a = document.createElement('a');
+    if ('download' in a) {
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else showImg(url);
+  };
+  calc();
+  U.cur = snap();
+})();
+</script>
+</body>
+</html>
